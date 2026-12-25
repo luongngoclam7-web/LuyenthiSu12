@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamPro - Luyện đề 6 (Lịch sử)</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        maroon: {
+                            600: '#8b1e24',
+                            700: '#72171c',
+                            800: '#5a1216',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Thanh cuộn gọn gàng */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Tối ưu hiệu năng render */
+        .question-card {
+            contain: content;
+        }
+    </style>
+</head>
+<body class="text-gray-800 min-h-screen flex flex-col">
+
+    <!-- Thanh điều hướng trên cùng (Header) -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-lg bg-maroon-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+                    E
+                </div>
+                <div>
+                    <h1 class="font-bold text-gray-900 text-base sm:text-lg leading-tight">ExamPro</h1>
+                    <p class="text-[11px] text-gray-500 hidden sm:block">Hệ thống luyện thi trắc nghiệm trực tuyến</p>
+                </div>
+            </div>
+
+            <!-- Đồng hồ khi đang làm bài -->
+            <div id="header-timer-wrap" class="hidden items-center gap-2 bg-red-50 border border-red-200 px-3 py-1.5 rounded-full">
+                <svg class="w-4 h-4 text-maroon-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span id="timer-display" class="font-mono font-bold text-maroon-700 text-sm sm:text-base">50:00</span>
+            </div>
+
+            <!-- Nút Cài đặt Giáo viên -->
+            <div class="flex items-center gap-2">
+                <button onclick="openTeacherModal()" class="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-700 hover:text-maroon-600 bg-gray-100 hover:bg-red-50 px-3 py-2 rounded-lg transition border border-gray-200">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span class="hidden sm:inline">Giáo viên</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Khu vực nội dung chính -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- THÔNG BÁO KHÔI PHỤC BÀI LÀM (Hiện nếu có dữ liệu cũ trong localStorage) -->
+        <div id="restore-banner" class="hidden mb-5 bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-start gap-2.5">
+                <svg class="w-5 h-5 text-amber-600 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+                <div class="text-sm">
+                    <p class="font-semibold">Phát hiện bài làm đang dở!</p>
+                    <p id="restore-info" class="text-amber-700 text-xs sm:text-sm"></p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="resumeExam()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition">Tiếp tục làm</button>
+                <button onclick="discardDraft()" class="bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition">Làm mới</button>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH 1: THÔNG TIN HỌC SINH & BẮT ĐẦU -->
+        <section id="screen-start" class="max-w-xl mx-auto">
+            <!-- Form Thông tin học sinh -->
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 sm:p-6 mb-5">
+                <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-5 bg-maroon-600 rounded-full inline-block"></span>
+                    Thông tin học sinh
+                </h2>
+                <div class="space-y-3.5">
+                    <div>
+                        <label for="input-class" class="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1">Lớp *</label>
+                        <input type="text" id="input-class" placeholder="Lớp (ví dụ 12A1)" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-maroon-600 focus:ring-2 focus:ring-red-100 outline-none transition text-sm sm:text-base">
+                    </div>
+                    <div>
+                        <label for="input-sbd" class="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1">Số báo danh *</label>
+                        <input type="text" id="input-sbd" placeholder="Số báo danh" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-maroon-600 focus:ring-2 focus:ring-red-100 outline-none transition text-sm sm:text-base">
+                    </div>
+                    <div>
+                        <label for="input-name" class="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1">Họ và tên *</label>
+                        <input type="text" id="input-name" placeholder="Họ và tên" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-maroon-600 focus:ring-2 focus:ring-red-100 outline-none transition text-sm sm:text-base">
+                    </div>
+                </div>
+                <p id="start-error" class="hidden mt-3 text-sm text-red-600 font-medium"></p>
+                <p class="mt-4 text-xs text-gray-500 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Điểm và thông tin này được gửi cho giáo viên sau khi nộp bài.
+                </p>
+            </div>
+
+            <!-- Thẻ đề thi -->
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 sm:p-6">
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-maroon-700 border border-red-100 mb-2">Sẵn sàng thi</span>
+                        <h3 id="exam-title-card" class="text-xl font-bold text-gray-900">Luyện đề 6</h3>
+                        <p id="exam-meta-card" class="text-sm text-gray-600 mt-1">Lịch sử · 50 phút · tự chấm điểm</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="text-2xl font-extrabold text-gray-900" id="exam-count-card">20</div>
+                        <div class="text-[11px] text-gray-500 uppercase font-medium">Câu hỏi</div>
+                    </div>
+                </div>
+
+                <button onclick="startExam()" class="w-full bg-maroon-600 hover:bg-maroon-700 active:bg-maroon-800 text-white font-bold text-base py-3.5 px-6 rounded-xl shadow-md hover:shadow-lg transition duration-150 flex items-center justify-center gap-2">
+                    <span>Làm bài</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </button>
+                <p class="mt-3 text-center text-xs text-gray-500">
+                    Thời gian 50 phút. Chọn đáp án rồi bấm “Nộp bài”. Hệ thống tự động lưu tạm chống mất bài khi F5.
+                </p>
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH 2: GIAO DIỆN LÀM BÀI THI -->
+        <section id="screen-exam" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Cột trái: Danh sách câu hỏi -->
+                <div class="lg:col-span-8 space-y-5">
+                    <!-- Thanh thông tin thí sinh rút gọn -->
+                    <div class="bg-white rounded-xl border border-gray-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm shadow-sm">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-bold text-gray-900" id="exam-student-name">-</span>
+                            <span class="text-gray-300">|</span>
+                            <span class="text-gray-600">Lớp: <strong id="exam-student-class" class="text-gray-900">-</strong></span>
+                            <span class="text-gray-300">|</span>
+                            <span class="text-gray-600">SBD: <strong id="exam-student-sbd" class="text-gray-900">-</strong></span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-xs text-emerald-600 font-medium">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            Đã tự động lưu
+                        </div>
+                    </div>
+
+                    <!-- Nơi render các câu hỏi -->
+                    <div id="questions-container" class="space-y-5"></div>
+
+                    <!-- Nút nộp bài cuối trang (dành cho mobile tiện bấm) -->
+                    <div class="bg-white rounded-2xl border border-gray-200 p-5 text-center shadow-sm">
+                        <p class="text-sm text-gray-600 mb-3">Hãy kiểm tra kỹ các câu đã chọn trước khi nộp bài.</p>
+                        <button onclick="openConfirmSubmit()" class="submit-trigger w-full sm:w-auto min-w-[200px] bg-maroon-600 hover:bg-maroon-700 text-white font-bold py-3 px-8 rounded-xl shadow transition">
+                            Nộp bài
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Bảng điều hướng câu hỏi (Sticky trên desktop) -->
+                <aside class="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+                    <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-bold text-gray-900 text-sm sm:text-base">Bảng câu hỏi</h3>
+                            <span id="progress-text" class="text-xs font-semibold text-maroon-700 bg-red-50 px-2.5 py-1 rounded-full">0/20 đã làm</span>
+                        </div>
+
+                        <!-- Thanh tiến độ -->
+                        <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden mb-4">
+                            <div id="progress-bar" class="h-full bg-maroon-600 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+
+                        <!-- Grid nút nhảy câu -->
+                        <div id="nav-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 mb-4"></div>
+
+                        <!-- Chú thích -->
+                        <div class="flex items-center justify-center gap-4 text-xs text-gray-500 mb-4 pt-3 border-t border-gray-100">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-maroon-600 inline-block"></span> Đã làm</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-gray-100 border border-gray-300 inline-block"></span> Chưa làm</span>
+                        </div>
+
+                        <button onclick="openConfirmSubmit()" class="submit-trigger w-full bg-maroon-600 hover:bg-maroon-700 text-white font-bold py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>Nộp bài</span>
+                        </button>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH 3: KẾT QUẢ & XEM LẠI ĐÁP ÁN -->
+        <section id="screen-result" class="hidden max-w-4xl mx-auto space-y-6">
+            <!-- Bảng điểm tổng quan -->
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                <div class="bg-maroon-600 text-white px-6 py-5 text-center">
+                    <p class="text-red-100 text-xs uppercase tracking-wider font-semibold mb-1">Hoàn thành bài thi</p>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold" id="result-score">0.00 / 10</h2>
+                    <p id="result-student-info" class="text-red-100 text-sm mt-1"></p>
+                </div>
+
+                <div class="p-5 sm:p-6">
+                    <!-- Trạng thái gửi Google Sheets -->
+                    <div id="sync-status-box" class="mb-5 px-4 py-3 rounded-xl text-sm flex items-center justify-between gap-3 border bg-gray-50 border-gray-200 text-gray-700">
+                        <span id="sync-status-text">Đang kiểm tra đồng bộ điểm...</span>
+                        <button id="btn-retry-sync" onclick="retrySyncToSheets()" class="hidden shrink-0 bg-maroon-600 hover:bg-maroon-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">Gửi lại</button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                        <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3">
+                            <div class="text-xs text-emerald-700 font-medium">Điểm Phần I</div>
+                            <div id="res-part1-score" class="text-lg font-bold text-emerald-800 mt-0.5">0.00</div>
+                        </div>
+                        <div class="bg-blue-50 border border-blue-100 rounded-xl p-3">
+                            <div class="text-xs text-blue-700 font-medium">Điểm Phần II</div>
+                            <div id="res-part2-score" class="text-lg font-bold text-blue-800 mt-0.5">0.00</div>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-100 rounded-xl p-3">
+                            <div class="text-xs text-amber-700 font-medium">Số câu đúng (P.I)</div>
+                            <div id="res-correct-count" class="text-lg font-bold text-amber-800 mt-0.5">0/16</div>
+                        </div>
+                        <div class="bg-gray-50 border border-gray-200 rounded-xl p-3">
+                            <div class="text-xs text-gray-600 font-medium">Thời gian làm</div>
+                            <div id="res-time-spent" class="text-lg font-bold text-gray-900 mt-0.5">00:00</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                        <button onclick="toggleReviewAnswers()" class="bg-gray-900 hover:bg-gray-800 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition">
+                            Xem lại đáp án chi tiết
+                        </button>
+                        <button onclick="backToHome()" class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 font-semibold px-5 py-2.5 rounded-xl text-sm transition">
+                            Về trang chủ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Khu vực xem lại đáp án -->
+            <div id="review-container" class="hidden space-y-4"></div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 py-4 text-center text-xs text-gray-500 mt-auto">
+        ExamPro · Thiết kế tối ưu nhẹ &amp; chống mất bài cho lớp học 100+ học sinh làm đồng thời
+    </footer>
+
+    <!-- MODAL XÁC NHẬN NỘP BÀI -->
+    <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Xác nhận nộp bài?</h3>
+            <p id="confirm-summary" class="text-sm text-gray-600 mb-5"></p>
+            <div class="flex items-center gap-3">
+                <button onclick="closeConfirmSubmit()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 rounded-xl text-sm transition">Quay lại</button>
+                <button id="btn-final-submit" onclick="submitExam(false)" class="flex-1 bg-maroon-600 hover:bg-maroon-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">Nộp ngay</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GIÁO VIÊN (CẤU HÌNH SHEETS + CSV + CHỈNH ĐỀ) -->
+    <div id="modal-teacher" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between bg-gray-50">
+                <h3 class="font-bold text-gray-900 text-lg">Bảng điều khiển Giáo viên</h3>
+                <button onclick="closeTeacherModal()" class="text-gray-400 hover:text-gray-700 p-1 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-gray-200 px-6 bg-white">
+                <button onclick="switchTeacherTab('sheets')" id="tab-btn-sheets" class="py-3 px-4 text-sm font-semibold border-b-2 border-maroon-600 text-maroon-600">Google Sheets</button>
+                <button onclick="switchTeacherTab('history')" id="tab-btn-history" class="py-3 px-4 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-800">Lịch sử &amp; CSV</button>
+                <button onclick="switchTeacherTab('editor')" id="tab-btn-editor" class="py-3 px-4 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-800">Sửa đề thi (JSON)</button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-4 flex-1">
+                <!-- Tab 1: Google Sheets Webhook -->
+                <div id="tab-sheets" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-800 mb-1">URL Web App Google Apps Script</label>
+                        <input type="url" id="teacher-sheet-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-maroon-600 outline-none text-sm">
+                        <p class="text-xs text-gray-500 mt-1.5">Nếu để trống, học sinh vẫn xem điểm trực tiếp và lưu lịch sử cục bộ trên máy.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="saveSheetUrl()" class="bg-maroon-600 hover:bg-maroon-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition">Lưu cấu hình</button>
+                        <button onclick="clearSheetUrl()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2 rounded-xl transition">Xóa URL</button>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 space-y-2">
+                        <p class="font-bold text-slate-900">Hướng dẫn gắn Google Sheets (nhận 100+ bài ổn định):</p>
+                        <ol class="list-decimal list-inside space-y-1">
+                            <li>Tạo 1 Google Sheet mới, vào <strong>Tiện ích mở rộng → Apps Script</strong>.</li>
+                            <li>Dán đoạn mã bên dưới vào và bấm <strong>Lưu</strong>:</li>
+                        </ol>
+                        <pre class="bg-slate-800 text-slate-100 p-3 rounded-lg overflow-x-auto text-[11px] leading-relaxed">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    new Date(), data.className, data.sbd, data.name,
+    data.score, data.part1Score, data.part2Score, data.timeSpent, data.answersSummary
+  ]);
+  return ContentService.createTextOutput("OK");
+}</pre>
+                        <p>3. Bấm <strong>Triển khai → Triển khai mới → Ứng dụng web</strong>, chọn quyền truy cập: <strong>Bất kỳ ai (Anyone)</strong> rồi dán URL vào ô trên.</p>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Lịch sử & Xuất CSV -->
+                <div id="tab-history" class="hidden space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-sm text-gray-600">Danh sách bài thi đã lưu trên trình duyệt này.</p>
+                        <div class="flex gap-2">
+                            <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition">Tải về bảng điểm (CSV)</button>
+                            <button onclick="clearHistory()" class="bg-red-50 hover:bg-red-100 text-red-700 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition">Xóa lịch sử</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto border border-gray-200 rounded-xl">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-gray-50 text-gray-600 font-semibold border-b border-gray-200">
+                                <tr>
+                                    <th class="px-3 py-2.5">Thời gian</th>
+                                    <th class="px-3 py-2.5">Lớp</th>
+                                    <th class="px-3 py-2.5">SBD</th>
+                                    <th class="px-3 py-2.5">Họ tên</th>
+                                    <th class="px-3 py-2.5 text-right">Điểm</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body" class="divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Sửa đề thi JSON -->
+                <div id="tab-editor" class="hidden space-y-3">
+                    <p class="text-xs text-gray-600">Chỉnh sửa trực tiếp dữ liệu đề thi (JSON). Sau khi lưu, đề thi mới sẽ áp dụng ngay.</p>
+                    <textarea id="teacher-exam-json" rows="12" class="w-full font-mono text-xs p-3 rounded-xl border border-gray-300 focus:border-maroon-600 outline-none bg-gray-50"></textarea>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="saveCustomExam()" class="bg-maroon-600 hover:bg-maroon-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition">Lưu đề thi</button>
+                        <button onclick="resetDefaultExam()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2 rounded-xl transition">Khôi phục đề mẫu</button>
+                    </div>
+                    <p id="editor-status" class="text-xs font-medium hidden"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST THÔNG BÁO -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-gray-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+    <script>
+        // ===========================
+        // CẤU HÌNH & DỮ LIỆU ĐỀ MẪU
+        // ===========================
+        const STORAGE_KEYS = {
+            DRAFT: 'exampro_de6_draft_v1',
+            SHEET_URL: 'exampro_sheet_url_v1',
+            HISTORY: 'exampro_history_v1',
+            CUSTOM_EXAM: 'exampro_custom_exam_v1'
+        };
+
+        const DEFAULT_EXAM = {
+            title: "Luyện đề 6",
+            subject: "Lịch sử",
+            durationMinutes: 50,
+            part1: [
+                {
+                    id: "p1_1",
+                    question: "Quốc gia nào sau đây khởi đầu cuộc Cách mạng công nghiệp lần thứ nhất vào nửa sau thế kỉ XVIII?",
+                    options: ["A. Pháp", "B. Anh", "C. Đức", "D. Mỹ"],
+                    answer: 1
+                },
+                {
+                    id: "p1_2",
+                    question: "Sự kiện nào đánh dấu Chiến tranh thế giới thứ hai chính thức kết thúc ở châu Âu?",
+                    options: ["A. Phát xít Italia đầu hàng", "B. Quân Đồng minh đổ bộ vào Noóc-măng-đi", "C. Đức kí văn kiện đầu hàng không điều kiện (5/1945)", "D. Mỹ ném bom nguyên tử xuống Nhật Bản"],
+                    answer: 2
+                },
+                {
+                    id: "p1_3",
+                    question: "Tổ chức Liên hợp quốc được thành lập vào năm nào?",
+                    options: ["A. 1944", "B. 1945", "C. 1946", "D. 1947"],
+                    answer: 1
+                },
+                {
+                    id: "p1_4",
+                    question: "Mục đích chính của việc thành lập Hiệp hội các quốc gia Đông Nam Á (ASEAN) năm 1967 là gì?",
+                    options: ["A. Thành lập liên minh quân sự chống lại các nước lớn", "B. Hợp tác phát triển kinh tế, văn hóa, duy trì hòa bình ổn định khu vực", "C. Xóa bỏ hoàn toàn biên giới quốc gia giữa các nước thành viên", "D. Thống nhất tiền tệ chung trong toàn khu vực"],
+                    answer: 1
+                },
+                {
+                    id: "p1_5",
+                    question: "Cuộc khởi nghĩa nào mở đầu cho phong trào Cần vương chống Pháp ở Việt Nam cuối thế kỉ XIX?",
+                    options: ["A. Khởi nghĩa Ba Đình", "B. Khởi nghĩa Bãi Sậy", "C. Khởi nghĩa Hương Khê", "D. Sự kiện Tôn Thất Thuyết nhân danh vua Hàm Nghi hạ chiếu Cần vương (1885)"],
+                    answer: 3
+                },
+                {
+                    id: "p1_6",
+                    question: "Người sáng lập tổ chức Việt Nam Quang phục hội năm 1912 là ai?",
+                    options: ["A. Phan Châu Trinh", "B. Phan Bội Châu", "C. Nguyễn Ái Quốc", "D. Huỳnh Thúc Kháng"],
+                    answer: 1
+                },
+                {
+                    id: "p1_7",
+                    question: "Đảng Cộng sản Việt Nam ra đời vào đầu năm 1930 là sự kết hợp của những yếu tố nào?",
+                    options: ["A. Chủ nghĩa Mác - Lênin và phong trào công nhân", "B. Chủ nghĩa Mác - Lênin, phong trào công nhân và phong trào yêu nước", "C. Phong trào nông dân và phong trào trí thức", "D. Chủ nghĩa Tam dân và phong trào công nhân"],
+                    answer: 1
+                },
+                {
+                    id: "p1_8",
+                    question: "Chiến thắng nào của quân và dân ta đã làm phá sản hoàn toàn kế hoạch 'đánh nhanh thắng nhanh' của thực dân Pháp năm 1947?",
+                    options: ["A. Chiến dịch Biên giới thu - đông 1950", "B. Chiến dịch Việt Bắc thu - đông 1947", "C. Chiến dịch Điện Biên Phủ 1954", "D. Chiến dịch Hòa Bình 1951-1952"],
+                    answer: 1
+                },
+                {
+                    id: "p1_9",
+                    question: "Hiệp định Giơ-ne-vơ năm 1954 về Đông Dương được kí kết đã công nhận điều gì đối với Việt Nam?",
+                    options: ["A. Các quyền dân tộc cơ bản: độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ", "B. Thống nhất đất nước ngay lập tức trong tháng 7/1954", "C. Pháp được tiếp tục đóng quân lâu dài ở miền Nam", "D. Mỹ thay Pháp bảo hộ toàn bộ Đông Dương"],
+                    answer: 0
+                },
+                {
+                    id: "p1_10",
+                    question: "Phong trào 'Đồng khởi' (1959 - 1960) nổ ra mạnh mẽ nhất ở tỉnh nào của miền Nam Việt Nam?",
+                    options: ["A. Tây Ninh", "B. Bến Tre", "C. Long An", "D. Quảng Ngãi"],
+                    answer: 1
+                },
+                {
+                    id: "p1_11",
+                    question: "Chiến thắng 'Điện Biên Phủ trên không' cuối năm 1972 diễn ra ở đâu?",
+                    options: ["A. Huế và Đà Nẵng", "B. Hà Nội, Hải Phòng và một số địa phương miền Bắc", "C. Sài Gòn - Gia Định", "D. Tuyến đường Trường Sơn"],
+                    answer: 1
+                },
+                {
+                    id: "p1_12",
+                    question: "Đại hội đại biểu toàn quốc lần thứ VI của Đảng (12/1986) đã đề ra đường lối gì?",
+                    options: ["A. Công nghiệp hóa, hiện đại hóa", "B. Đổi mới toàn diện đất nước", "C. Kháng chiến kiến quốc", "D. Cải cách ruộng đất"],
+                    answer: 1
+                },
+                {
+                    id: "p1_13",
+                    question: "Trong trật tự thế giới hai cực I-an-ta, hai cường quốc giữ vai trò trụ cột là:",
+                    options: ["A. Anh và Pháp", "B. Liên Xô và Mỹ", "C. Mỹ và Trung Quốc", "D. Liên Xô và Đức"],
+                    answer: 1
+                },
+                {
+                    id: "p1_14",
+                    question: "Sự kiện nào đánh dấu mốc chấm dứt hoàn toàn chế độ thực dân cũ và thắng lợi của nhân dân Việt Nam trong cuộc kháng chiến chống Pháp?",
+                    options: ["A. Cách mạng tháng Tám năm 1945", "B. Chiến thắng Điện Biên Phủ năm 1954", "C. Chiến dịch Hồ Chí Minh năm 1975", "D. Đại hội Đảng lần thứ III năm 1960"],
+                    answer: 1
+                },
+                {
+                    id: "p1_15",
+                    question: "Việt Nam chính thức gia nhập Hiệp hội các quốc gia Đông Nam Á (ASEAN) vào ngày tháng năm nào?",
+                    options: ["A. 28/7/1995", "B. 11/1/2007", "C. 20/9/1977", "D. 12/7/1995"],
+                    answer: 0
+                },
+                {
+                    id: "p1_16",
+                    question: "Ý nghĩa quan trọng nhất của Cách mạng tháng Tám năm 1945 đối với dân tộc Việt Nam là:",
+                    options: ["A. Đưa Việt Nam trở thành nước công nghiệp phát triển", "B. Phá tan xiềng xích nô lệ, lập ra nước Việt Nam Dân chủ Cộng hòa", "C. Chấm dứt hoàn toàn mọi cuộc chiến tranh trong khu vực", "D. Xóa bỏ hoàn toàn mâu thuẫn giai cấp trong xã hội"],
+                    answer: 1
+                }
+            ],
+            part2: [
+                {
+                    id: "p2_1",
+                    stem: "Đọc đoạn tư liệu sau về Chiến dịch Điện Biên Phủ (1954): 'Chiến dịch Điện Biên Phủ kết thúc thắng lợi vào chiều ngày 7/5/1954 là thắng lợi quân sự lớn nhất của nhân dân Việt Nam trong cuộc kháng chiến chống thực dân Pháp, giáng đòn quyết định vào ý chí xâm lược của thực dân Pháp.'",
+                    statements: [
+                        { text: "a) Chiến dịch Điện Biên Phủ diễn ra và kết thúc vào năm 1954.", answer: true },
+                        { text: "b) Thắng lợi này đã buộc Pháp phải kí Hiệp định Pa-ri năm 1973.", answer: false },
+                        { text: "c) Đây là thắng lợi quân sự lớn nhất của Việt Nam trong kháng chiến chống Pháp.", answer: true },
+                        { text: "d) Phương châm tác chiến xuyên suốt của chiến dịch là 'đánh nhanh thắng nhanh'.", answer: false }
+                    ]
+                },
+                {
+                    id: "p2_2",
+                    stem: "Cho thông tin về công cuộc Đổi mới ở Việt Nam từ năm 1986: 'Đại hội VI của Đảng (12/1986) xác định đổi mới là yêu cầu bức thiết, trọng tâm là đổi mới về kinh tế, chuyển từ cơ chế tập trung quan liêu bao cấp sang kinh tế hàng hóa nhiều thành phần.'",
+                    statements: [
+                        { text: "a) Đường lối Đổi mới được đề ra tại Đại hội đại biểu toàn quốc lần thứ VI của Đảng.", answer: true },
+                        { text: "b) Trọng tâm của công cuộc Đổi mới là thay đổi hoàn toàn chế độ chính trị.", answer: false },
+                        { text: "c) Việt Nam chuyển từ kinh tế bao cấp sang nền kinh tế hàng hóa nhiều thành phần.", answer: true },
+                        { text: "d) Công cuộc Đổi mới chỉ bắt đầu sau khi Việt Nam gia nhập WTO năm 2007.", answer: false }
+                    ]
+                },
+                {
+                    id: "p2_3",
+                    stem: "Về tổ chức ASEAN và vai trò của Việt Nam: 'Kể từ khi gia nhập ASEAN năm 1995, Việt Nam đã tích cực đóng góp vào việc mở rộng thành viên, thúc đẩy hợp tác kinh tế - xã hội và giữ vững hòa bình, ổn định ở khu vực Đông Nam Á.'",
+                    statements: [
+                        { text: "a) Việt Nam là một trong 5 quốc gia sáng lập ASEAN năm 1967.", answer: false },
+                        { text: "b) Việt Nam gia nhập ASEAN vào năm 1995.", answer: true },
+                        { text: "c) Sau khi gia nhập, Việt Nam đóng góp tích cực vào hòa bình và ổn định khu vực.", answer: true },
+                        { text: "d) ASEAN hiện nay là một liên minh quân sự khép kín của khu vực.", answer: false }
+                    ]
+                },
+                {
+                    id: "p2_4",
+                    stem: "Về cuộc kháng chiến chống Mỹ, cứu nước (1954 - 1975): 'Thắng lợi của cuộc Tổng tiến công và nổi dậy Xuân 1975 mà đỉnh cao là Chiến dịch Hồ Chí Minh đã giải phóng hoàn toàn miền Nam, thống nhất đất nước.'",
+                    statements: [
+                        { text: "a) Chiến dịch Hồ Chí Minh là đỉnh cao của cuộc Tổng tiến công và nổi dậy Xuân 1975.", answer: true },
+                        { text: "b) Sau năm 1975, đất nước Việt Nam hoàn toàn thống nhất về mặt lãnh thổ.", answer: true },
+                        { text: "c) Cuộc kháng chiến chống Mỹ kết thúc ngay sau Hiệp định Giơ-ne-vơ năm 1954.", answer: false },
+                        { text: "d) Chiến dịch Hồ Chí Minh diễn ra hoàn toàn trong năm 1972.", answer: false }
+                    ]
+                }
+            ]
+        };
+
+        // ===========================
+        // TRẠNG THÁI ỨNG DỤNG (STATE)
+        // ===========================
+        let currentExam = loadExamData();
+        let studentInfo = { className: '', sbd: '', name: '' };
+        let answers = {}; // { p1_1: 0, p2_1_0: true, ... }
+        let startTimeMs = null;
+        let timerInterval = null;
+        let isSubmitting = false;
+        let lastSubmissionPayload = null;
+        let isReviewVisible = false;
+
+        // ===========================
+        // KHỞI TẠO TRANG
+        // ===========================
+        window.addEventListener('DOMContentLoaded', () => {
+            updateExamCardMeta();
+            checkExistingDraft();
+        });
+
+        function loadExamData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.CUSTOM_EXAM);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_EXAM));
+        }
+
+        function updateExamCardMeta() {
+            const total = currentExam.part1.length + currentExam.part2.length;
+            document.getElementById('exam-title-card').textContent = currentExam.title;
+            document.getElementById('exam-meta-card').textContent = `${currentExam.subject} · ${currentExam.durationMinutes} phút · tự chấm điểm`;
+            document.getElementById('exam-count-card').textContent = total;
+        }
+
+        function checkExistingDraft() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.DRAFT);
+                if (!raw) return;
+                const draft = JSON.parse(raw);
+                if (draft && draft.startTimeMs && draft.studentInfo?.name) {
+                    const elapsedSec = Math.floor((Date.now() - draft.startTimeMs) / 1000);
+                    const totalSec = currentExam.durationMinutes * 60;
+                    if (elapsedSec < totalSec) {
+                        const remainMin = Math.ceil((totalSec - elapsedSec) / 60);
+                        document.getElementById('restore-info').textContent =
+                            `${draft.studentInfo.name} (${draft.studentInfo.className} - SBD: ${draft.studentInfo.sbd}) · Còn khoảng ${remainMin} phút.`;
+                        document.getElementById('restore-banner').classList.remove('hidden');
+                    } else {
+                        localStorage.removeItem(STORAGE_KEYS.DRAFT);
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function resumeExam() {
+            const raw = localStorage.getItem(STORAGE_KEYS.DRAFT);
+            if (!raw) return;
+            const draft = JSON.parse(raw);
+            studentInfo = draft.studentInfo;
+            answers = draft.answers || {};
+            startTimeMs = draft.startTimeMs;
+            document.getElementById('restore-banner').classList.add('hidden');
+            enterExamScreen();
+        }
+
+        function discardDraft() {
+            localStorage.removeItem(STORAGE_KEYS.DRAFT);
+            document.getElementById('restore-banner').classList.add('hidden');
+            showToast('Đã xóa bản nháp cũ.');
+        }
+
+        // ===========================
+        // BẮT ĐẦU LÀM BÀI
+        // ===========================
+        function startExam() {
+            const className = document.getElementById('input-class').value.trim();
+            const sbd = document.getElementById('input-sbd').value.trim();
+            const name = document.getElementById('input-name').value.trim();
+            const errEl = document.getElementById('start-error');
+
+            if (!className || !sbd || !name) {
+                errEl.textContent = 'Vui lòng nhập đầy đủ Lớp, Số báo danh và Họ và tên để bắt đầu làm bài.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+
+            studentInfo = { className, sbd, name };
+            answers = {};
+            startTimeMs = Date.now();
+            isSubmitting = false;
+
+            saveDraft();
+            document.getElementById('restore-banner').classList.add('hidden');
+            enterExamScreen();
+        }
+
+        function enterExamScreen() {
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-exam').classList.remove('hidden');
+            document.getElementById('header-timer-wrap').classList.remove('hidden');
+            document.getElementById('header-timer-wrap').classList.add('flex');
+
+            document.getElementById('exam-student-name').textContent = studentInfo.name;
+            document.getElementById('exam-student-class').textContent = studentInfo.className;
+            document.getElementById('exam-student-sbd').textContent = studentInfo.sbd;
+
+            renderQuestions();
+            renderNavGrid();
+            updateProgress();
+            startTimer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function saveDraft() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify({
+                    studentInfo,
+                    answers,
+                    startTimeMs
+                }));
+            } catch (e) {}
+        }
+
+        // ===========================
+        // RENDER ĐỀ THI & ĐIỀU HƯỚNG
+        // ===========================
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            let html = '';
+
+            // Phần I: Nhiều lựa chọn
+            html += `
+                <div class="bg-red-50 border border-red-100 rounded-xl px-4 py-3">
+                    <h3 class="font-bold text-maroon-800 text-sm sm:text-base">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn</h3>
+                    <p class="text-xs text-maroon-700 mt-0.5">Mỗi câu hỏi thí sinh chỉ chọn một phương án đúng (tối đa 6,0 điểm).</p>
+                </div>
+            `;
+
+            currentExam.part1.forEach((q, idx) => {
+                const selected = answers[q.id];
+                html += `
+                    <article id="q-card-${idx + 1}" class="question-card bg-white rounded-2xl border border-gray-200 p-5 shadow-sm scroll-mt-24">
+                        <div class="flex items-start gap-3 mb-3.5">
+                            <span class="shrink-0 w-7 h-7 rounded-lg bg-gray-100 text-gray-800 font-bold text-xs flex items-center justify-center border border-gray-200">${idx + 1}</span>
+                            <p class="font-medium text-gray-900 text-sm sm:text-base leading-relaxed">${escapeHtml(q.question)}</p>
+                        </div>
+                        <div class="grid grid-cols-1 gap-2 pl-0 sm:pl-10">
+                            ${q.options.map((opt, optIdx) => {
+                                const isChecked = selected === optIdx;
+                                return `
+                                    <label onclick="selectPart1('${q.id}', ${optIdx}, ${idx + 1})" class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition text-sm sm:text-[15px] ${isChecked ? 'bg-red-50 border-maroon-600 text-maroon-900 font-medium' : 'bg-white border-gray-200 hover:bg-gray-50 text-gray-700'}">
+                                        <span class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${isChecked ? 'border-maroon-600 bg-maroon-600' : 'border-gray-300'}">
+                                            ${isChecked ? '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>' : ''}
+                                        </span>
+                                        <span>${escapeHtml(opt)}</span>
+                                    </label>
+                                `;
+                            }).join('')}
+                        </div>
+                    </article>
+                `;
+            });
+
+            // Phần II: Đúng / Sai
+            const p1Len = currentExam.part1.length;
+            html += `
+                <div class="bg-blue-50 border border-blue-100 rounded-xl px-4 py-3 mt-6">
+                    <h3 class="font-bold text-blue-900 text-sm sm:text-base">PHẦN II. Câu trắc nghiệm đúng sai</h3>
+                    <p class="text-xs text-blue-800 mt-0.5">Trong mỗi ý a), b), c), d) thí sinh chọn Đúng hoặc Sai (tối đa 4,0 điểm).</p>
+                </div>
+            `;
+
+            currentExam.part2.forEach((q, idx) => {
+                const qNum = p1Len + idx + 1;
+                html += `
+                    <article id="q-card-${qNum}" class="question-card bg-white rounded-2xl border border-gray-200 p-5 shadow-sm scroll-mt-24">
+                        <div class="flex items-start gap-3 mb-4">
+                            <span class="shrink-0 w-7 h-7 rounded-lg bg-blue-50 text-blue-800 font-bold text-xs flex items-center justify-center border border-blue-200">${qNum}</span>
+                            <p class="font-medium text-gray-900 text-sm sm:text-base leading-relaxed">${escapeHtml(q.stem)}</p>
+                        </div>
+                        <div class="space-y-2.5 pl-0 sm:pl-10">
+                            ${q.statements.map((st, sIdx) => {
+                                const key = `${q.id}_${sIdx}`;
+                                const val = answers[key];
+                                return `
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl border border-gray-200 bg-gray-50/60">
+                                        <span class="text-sm text-gray-800 flex-1">${escapeHtml(st.text)}</span>
+                                        <div class="flex items-center gap-2 shrink-0">
+                                            <button type="button" onclick="selectPart2('${q.id}', ${sIdx}, true, ${qNum})" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${val === true ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-600 border-gray-300 hover:bg-emerald-50'}">Đúng</button>
+                                            <button type="button" onclick="selectPart2('${q.id}', ${sIdx}, false, ${qNum})" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${val === false ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-gray-600 border-gray-300 hover:bg-rose-50'}">Sai</button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </article>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function selectPart1(qId, optIdx, qNum) {
+            answers[qId] = optIdx;
+            saveDraft();
+            renderQuestions(); // Cập nhật nhẹ nhàng trạng thái chọn
+            updateNavButton(qNum);
+            updateProgress();
+        }
+
+        function selectPart2(qId, sIdx, boolVal, qNum) {
+            answers[`${qId}_${sIdx}`] = boolVal;
+            saveDraft();
+            renderQuestions();
+            updateNavButton(qNum);
+            updateProgress();
+        }
+
+        function renderNavGrid() {
+            const grid = document.getElementById('nav-grid');
+            const total = currentExam.part1.length + currentExam.part2.length;
+            let html = '';
+            for (let i = 1; i <= total; i++) {
+                html += `<button id="nav-btn-${i}" onclick="jumpToQuestion(${i})" class="h-9 rounded-lg text-xs font-bold border transition"></button>`;
+            }
+            grid.innerHTML = html;
+            for (let i = 1; i <= total; i++) {
+                updateNavButton(i);
+            }
+        }
+
+        function isQuestionAnswered(qNum) {
+            const p1Len = currentExam.part1.length;
+            if (qNum <= p1Len) {
+                const q = currentExam.part1[qNum - 1];
+                return answers[q.id] !== undefined;
+            } else {
+                const q = currentExam.part2[qNum - p1Len - 1];
+                return q.statements.every((_, sIdx) => answers[`${q.id}_${sIdx}`] !== undefined);
+            }
+        }
+
+        function updateNavButton(qNum) {
+            const btn = document.getElementById(`nav-btn-${qNum}`);
+            if (!btn) return;
+            const done = isQuestionAnswered(qNum);
+            btn.textContent = qNum;
+            btn.className = done
+                ? 'h-9 rounded-lg text-xs font-bold bg-maroon-600 text-white border border-maroon-600 transition'
+                : 'h-9 rounded-lg text-xs font-bold bg-gray-100 text-gray-700 border border-gray-300 hover:bg-gray-200 transition';
+        }
+
+        function updateProgress() {
+            const total = currentExam.part1.length + currentExam.part2.length;
+            let doneCount = 0;
+            for (let i = 1; i <= total; i++) {
+                if (isQuestionAnswered(i)) doneCount++;
+            }
+            const pct = Math.round((doneCount / total) * 100);
+            document.getElementById('progress-text').textContent = `${doneCount}/${total} đã làm`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        function jumpToQuestion(qNum) {
+            const el = document.getElementById(`q-card-${qNum}`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // ===========================
+        // ĐỒNG HỒ ĐẾM NGƯỢC
+        // ===========================
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            const totalSec = currentExam.durationMinutes * 60;
+
+            const tick = () => {
+                const elapsedSec = Math.floor((Date.now() - startTimeMs) / 1000);
+                const remainSec = Math.max(0, totalSec - elapsedSec);
+                const m = String(Math.floor(remainSec / 60)).padStart(2, '0');
+                const s = String(remainSec % 60).padStart(2, '0');
+                document.getElementById('timer-display').textContent = `${m}:${s}`;
+
+                if (remainSec <= 0) {
+                    clearInterval(timerInterval);
+                    showToast('Hết giờ làm bài! Hệ thống đang tự động nộp bài.');
+                    submitExam(true);
+                }
+            };
+
+            tick();
+            timerInterval = setInterval(tick, 1000);
+        }
+
+        // ===========================
+        // NỘP BÀI & CHẤM ĐIỂM
+        // ===========================
+        function openConfirmSubmit() {
+            if (isSubmitting) return;
+            const total = currentExam.part1.length + currentExam.part2.length;
+            let doneCount = 0;
+            for (let i = 1; i <= total; i++) {
+                if (isQuestionAnswered(i)) doneCount++;
+            }
+            const unanswered = total - doneCount;
+            document.getElementById('confirm-summary').textContent = unanswered > 0
+                ? `Bạn đã làm ${doneCount}/${total} câu. Còn ${unanswered} câu chưa hoàn thành. Bạn vẫn muốn nộp bài?`
+                : `Bạn đã hoàn thành toàn bộ ${total}/${total} câu hỏi. Xác nhận nộp bài ngay?`;
+            document.getElementById('modal-confirm').classList.remove('hidden');
+        }
+
+        function closeConfirmSubmit() {
+            document.getElementById('modal-confirm').classList.add('hidden');
+        }
+
+        function submitExam(isAuto = false) {
+            if (isSubmitting) return;
+            isSubmitting = true;
+            closeConfirmSubmit();
+            if (timerInterval) clearInterval(timerInterval);
+
+            // Khóa các nút nộp bài chống bấm đúp
+            document.querySelectorAll('.submit-trigger, #btn-final-submit').forEach(b => {
+                b.disabled = true;
+                b.classList.add('opacity-60', 'cursor-not-allowed');
+            });
+
+            // Tính điểm Phần I (6.0 điểm chia đều)
+            const p1Total = currentExam.part1.length;
+            let p1Correct = 0;
+            currentExam.part1.forEach(q => {
+                if (answers[q.id] === q.answer) p1Correct++;
+            });
+            const p1Score = p1Total > 0 ? (p1Correct / p1Total) * 6 : 0;
+
+            // Tính điểm Phần II (4.0 điểm - mỗi câu 1.0 điểm theo chuẩn THPT mới: đúng 1 ý 0.1, 2 ý 0.25, 3 ý 0.5, 4 ý 1.0)
+            let p2Score = 0;
+            const p2PerQMax = currentExam.part2.length > 0 ? 4 / currentExam.part2.length : 0;
+            currentExam.part2.forEach(q => {
+                let c = 0;
+                q.statements.forEach((st, sIdx) => {
+                    if (answers[`${q.id}_${sIdx}`] === st.answer) c++;
+                });
+                let ratio = 0;
+                if (c === 1) ratio = 0.1;
+                else if (c === 2) ratio = 0.25;
+                else if (c === 3) ratio = 0.5;
+                else if (c === 4) ratio = 1.0;
+                p2Score += ratio * p2PerQMax;
+            });
+
+            const totalScore = Math.min(10, p1Score + p2Score);
+            const elapsedSec = Math.max(1, Math.floor((Date.now() - startTimeMs) / 1000));
+            const timeSpentStr = `${String(Math.floor(elapsedSec / 60)).padStart(2, '0')}:${String(elapsedSec % 60).padStart(2, '0')}`;
+
+            const answersSummary = [
+                ...currentExam.part1.map((q, i) => `C${i + 1}:${answers[q.id] !== undefined ? ['A','B','C','D'][answers[q.id]] : '-'}`),
+                ...currentExam.part2.map((q, i) => `P2C${i + 1}:${q.statements.map((_, s) => answers[`${q.id}_${s}`] === undefined ? '-' : (answers[`${q.id}_${s}`] ? 'Đ' : 'S')).join('')}`)
+            ].join(' | ');
+
+            lastSubmissionPayload = {
+                timestamp: new Date().toLocaleString('vi-VN'),
+                className: studentInfo.className,
+                sbd: studentInfo.sbd,
+                name: studentInfo.name,
+                score: totalScore.toFixed(2),
+                part1Score: p1Score.toFixed(2),
+                part2Score: p2Score.toFixed(2),
+                timeSpent: timeSpentStr,
+                answersSummary
+            };
+
+            // Lưu vào lịch sử cục bộ
+            saveToHistory(lastSubmissionPayload);
+            localStorage.removeItem(STORAGE_KEYS.DRAFT);
+
+            // Hiển thị màn hình kết quả
+            document.getElementById('screen-exam').classList.add('hidden');
+            document.getElementById('header-timer-wrap').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+
+            document.getElementById('result-score').textContent = `${totalScore.toFixed(2)} / 10`;
+            document.getElementById('result-student-info').textContent = `${studentInfo.name} · Lớp ${studentInfo.className} · SBD: ${studentInfo.sbd}${isAuto ? ' (Tự động nộp khi hết giờ)' : ''}`;
+            document.getElementById('res-part1-score').textContent = p1Score.toFixed(2);
+            document.getElementById('res-part2-score').textContent = p2Score.toFixed(2);
+            document.getElementById('res-correct-count').textContent = `${p1Correct}/${p1Total}`;
+            document.getElementById('res-time-spent').textContent = timeSpentStr;
+
+            buildReviewAnswers();
+            isReviewVisible = false;
+            document.getElementById('review-container').classList.add('hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Gửi điểm lên Google Sheets nếu giáo viên đã cấu hình URL
+            syncToSheets(lastSubmissionPayload);
+        }
+
+        function saveToHistory(record) {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
+                const list = raw ? JSON.parse(raw) : [];
+                list.unshift(record);
+                localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        async function syncToSheets(payload) {
+            const url = (localStorage.getItem(STORAGE_KEYS.SHEET_URL) || '').trim();
+            const box = document.getElementById('sync-status-box');
+            const text = document.getElementById('sync-status-text');
+            const retryBtn = document.getElementById('btn-retry-sync');
+
+            if (!url) {
+                box.className = 'mb-5 px-4 py-3 rounded-xl text-sm flex items-center justify-between gap-3 border bg-gray-50 border-gray-200 text-gray-700';
+                text.textContent = 'Đã lưu điểm trực tiếp trên máy (Giáo viên chưa gắn URL Google Sheets).';
+                retryBtn.classList.add('hidden');
+                return;
+            }
+
+            box.className = 'mb-5 px-4 py-3 rounded-xl text-sm flex items-center justify-between gap-3 border bg-blue-50 border-blue-200 text-blue-800';
+            text.textContent = 'Đang gửi điểm về bảng tính của giáo viên...';
+            retryBtn.classList.add('hidden');
+
+            try {
+                // Dùng no-cors để Apps Script nhận POST ổn định không bị chặn CORS
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                box.className = 'mb-5 px-4 py-3 rounded-xl text-sm flex items-center justify-between gap-3 border bg-emerald-50 border-emerald-200 text-emerald-800';
+                text.textContent = '✓ Đã gửi kết quả về Google Sheets của giáo viên thành công.';
+            } catch (err) {
+                box.className = 'mb-5 px-4 py-3 rounded-xl text-sm flex items-center justify-between gap-3 border bg-red-50 border-red-200 text-red-800';
+                text.textContent = 'Không gửi được điểm do lỗi mạng. Vui lòng bấm "Gửi lại".';
+                retryBtn.classList.remove('hidden');
+            }
+        }
+
+        function retrySyncToSheets() {
+            if (lastSubmissionPayload) syncToSheets(lastSubmissionPayload);
+        }
+
+        function buildReviewAnswers() {
+            const container = document.getElementById('review-container');
+            let html = '';
+
+            currentExam.part1.forEach((q, idx) => {
+                const userAns = answers[q.id];
+                const isCorrect = userAns === q.answer;
+                html += `
+                    <div class="bg-white rounded-2xl border ${isCorrect ? 'border-emerald-200' : 'border-rose-200'} p-4 sm:p-5 shadow-sm">
+                        <p class="font-semibold text-gray-900 text-sm mb-2">Câu ${idx + 1}: ${escapeHtml(q.question)}</p>
+                        <p class="text-xs sm:text-sm ${isCorrect ? 'text-emerald-700' : 'text-rose-700'} font-medium">
+                            Bạn chọn: ${userAns !== undefined ? escapeHtml(q.options[userAns]) : 'Chưa chọn'}
+                            ${isCorrect ? ' ✓' : ` — Đáp án đúng: ${escapeHtml(q.options[q.answer])}`}
+                        </p>
+                    </div>
+                `;
+            });
+
+            currentExam.part2.forEach((q, idx) => {
+                html += `
+                    <div class="bg-white rounded-2xl border border-blue-200 p-4 sm:p-5 shadow-sm">
+                        <p class="font-semibold text-gray-900 text-sm mb-3">Phần II - Câu ${idx + 1}: ${escapeHtml(q.stem)}</p>
+                        <div class="space-y-2 text-xs sm:text-sm">
+                            ${q.statements.map((st, sIdx) => {
+                                const userVal = answers[`${q.id}_${sIdx}`];
+                                const ok = userVal === st.answer;
+                                return `
+                                    <div class="p-2.5 rounded-lg border ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}">
+                                        <div>${escapeHtml(st.text)}</div>
+                                        <div class="font-semibold mt-1">
+                                            Bạn chọn: ${userVal === undefined ? 'Chưa chọn' : (userVal ? 'Đúng' : 'Sai')} |
+                                            Đáp án: ${st.answer ? 'Đúng' : 'Sai'}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function toggleReviewAnswers() {
+            isReviewVisible = !isReviewVisible;
+            document.getElementById('review-container').classList.toggle('hidden', !isReviewVisible);
+        }
+
+        function backToHome() {
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-start').classList.remove('hidden');
+            document.querySelectorAll('.submit-trigger, #btn-final-submit').forEach(b => {
+                b.disabled = false;
+                b.classList.remove('opacity-60', 'cursor-not-allowed');
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ===========================
+        // CHẾ ĐỘ GIÁO VIÊN
+        // ===========================
+        function openTeacherModal() {
+            document.getElementById('teacher-sheet-url').value = localStorage.getItem(STORAGE_KEYS.SHEET_URL) || '';
+            document.getElementById('teacher-exam-json').value = JSON.stringify(currentExam, null, 2);
+            renderHistoryTable();
+            document.getElementById('modal-teacher').classList.remove('hidden');
+        }
+
+        function closeTeacherModal() {
+            document.getElementById('modal-teacher').classList.add('hidden');
+        }
+
+        function switchTeacherTab(tab) {
+            ['sheets', 'history', 'editor'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                btn.className = t === tab
+                    ? 'py-3 px-4 text-sm font-semibold border-b-2 border-maroon-600 text-maroon-600'
+                    : 'py-3 px-4 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-800';
+            });
+            if (tab === 'history') renderHistoryTable();
+        }
+
+        function saveSheetUrl() {
+            const url = document.getElementById('teacher-sheet-url').value.trim();
+            localStorage.setItem(STORAGE_KEYS.SHEET_URL, url);
+            showToast('Đã lưu URL Google Sheets!');
+        }
+
+        function clearSheetUrl() {
+            localStorage.removeItem(STORAGE_KEYS.SHEET_URL);
+            document.getElementById('teacher-sheet-url').value = '';
+            showToast('Đã xóa URL Google Sheets.');
+        }
+
+        function renderHistoryTable() {
+            const tbody = document.getElementById('history-table-body');
+            let list = [];
+            try {
+                list = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+            } catch (e) {}
+
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-3 py-6 text-center text-gray-400">Chưa có bài làm nào được lưu.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(r => `
+                <tr>
+                    <td class="px-3 py-2 text-gray-500 whitespace-nowrap">${escapeHtml(r.timestamp)}</td>
+                    <td class="px-3 py-2 font-medium">${escapeHtml(r.className)}</td>
+                    <td class="px-3 py-2">${escapeHtml(r.sbd)}</td>
+                    <td class="px-3 py-2 font-medium text-gray-900">${escapeHtml(r.name)}</td>
+                    <td class="px-3 py-2 text-right font-bold text-maroon-700">${escapeHtml(r.score)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function exportCSV() {
+            let list = [];
+            try {
+                list = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+            } catch (e) {}
+            if (list.length === 0) {
+                showToast('Chưa có dữ liệu để xuất CSV.');
+                return;
+            }
+
+            const header = ['Thời gian nộp', 'Lớp', 'Số báo danh', 'Họ và tên', 'Điểm tổng', 'Điểm P.I', 'Điểm P.II', 'Thời gian làm', 'Chi tiết đáp án'];
+            const rows = list.map(r => [
+                r.timestamp, r.className, r.sbd, r.name, r.score, r.part1Score, r.part2Score, r.timeSpent, r.answersSummary
+            ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+
+            const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Bang_diem_ExamPro_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Đã tải xuống file CSV!');
+        }
+
+        function clearHistory() {
+            localStorage.removeItem(STORAGE_KEYS.HISTORY);
+            renderHistoryTable();
+            showToast('Đã xóa lịch sử cục bộ.');
+        }
+
+        function saveCustomExam() {
+            const status = document.getElementById('editor-status');
+            try {
+                const parsed = JSON.parse(document.getElementById('teacher-exam-json').value);
+                if (!parsed.title || !Array.isArray(parsed.part1) || !Array.isArray(parsed.part2)) {
+                    throw new Error('Cấu trúc JSON phải có title, part1 (mảng) và part2 (mảng).');
+                }
+                localStorage.setItem(STORAGE_KEYS.CUSTOM_EXAM, JSON.stringify(parsed));
+                currentExam = parsed;
+                updateExamCardMeta();
+                status.textContent = '✓ Đã lưu đề thi mới thành công!';
+                status.className = 'text-xs font-medium text-emerald-700';
+                status.classList.remove('hidden');
+            } catch (err) {
+                status.textContent = 'Lỗi JSON: ' + err.message;
+                status.className = 'text-xs font-medium text-red-600';
+                status.classList.remove('hidden');
+            }
+        }
+
+        function resetDefaultExam() {
+            localStorage.removeItem(STORAGE_KEYS.CUSTOM_EXAM);
+            currentExam = JSON.parse(JSON.stringify(DEFAULT_EXAM));
+            document.getElementById('teacher-exam-json').value = JSON.stringify(currentExam, null, 2);
+            updateExamCardMeta();
+            showToast('Đã khôi phục đề mẫu mặc định.');
+        }
+
+        // ===========================
+        // TIỆN ÍCH
+        // ===========================
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+        }
+    </script>
+</body>
+</html>
