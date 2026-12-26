@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sử Đường: luyện thi Lịch sử</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ef;--card:#fff;--ink:#18302c;--dong:#1f5c55;--vang:#d3a64a;--son:#9e2b20;--line:#cdd8d3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 'Be Vietnam Pro',sans-serif}
+h1,h2{font-family:'Noto Serif',serif;margin:0 0 14px;line-height:1.3}h1{font-size:26px}h2{font-size:19px}
+.app{display:flex;min-height:100vh}nav{width:220px;background:var(--dong);color:#fff;padding:20px 12px;flex:none}
+nav h2{color:var(--vang);padding:0 10px}nav button{display:block;width:100%;text-align:left;background:none;color:#fff}
+nav button.on{background:#fff;color:var(--dong);font-weight:600}
+main{flex:1;padding:28px;max-width:900px;min-width:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px;overflow-x:auto}
+input,select,textarea{font:inherit;width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;margin-bottom:10px;background:#fff}
+button{font:inherit;cursor:pointer;border:0;border-radius:6px;padding:9px 16px;background:var(--son);color:#fff}
+:focus-visible{outline:3px solid var(--vang)}
+.row{display:flex;gap:10px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:9px 0}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--line)}
+.opt{display:block;padding:8px;border:1px solid var(--line);border-radius:6px;margin:6px 0}.opt input{width:auto;margin:0 8px 0 0}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px}.big button{min-height:80px;background:var(--dong)}.big button.ok{background:var(--son)}
+.clock{position:sticky;top:0;background:var(--vang);padding:8px 14px;border-radius:6px;font-weight:600}
+.login{max-width:380px;margin:6vh auto;padding:16px}
+@media(max-width:700px){.app{display:block}nav{width:auto;display:flex;overflow-x:auto;padding:8px}nav h2{display:none}nav button{width:auto;white-space:nowrap}main{padding:14px}.big{grid-template-columns:1fr}}
+</style></head><body><div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), v=id=>document.getElementById(id).value;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const link=s=>esc(s).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\n/g,'<br>');
+let token=sessionStorage.t, role=sessionStorage.r, tab=0, D, gen=0, clock, away=0, exam;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&exam)away++});
+
+async function api(a,data={}){
+  const r=await fetch('/api',{method:'POST',body:JSON.stringify({...data,a,token})});
+  const j=await r.json(); if(!r.ok)throw Error(j.error); return j;
+}
+const run=f=>f().catch(e=>{alert(e.message);if(e.message==='Hãy đăng nhập lại')out()});
+function out(){sessionStorage.clear();token=role=null;login()}
+function stop(){gen++;clearInterval(clock);exam=null}
+function login(){
+  stop();
+  $('#root').innerHTML=`<div class="login"><h1>Sử Đường</h1>
+  <div class="box"><h2>Học sinh vào lớp</h2><input id="code" placeholder="Mã lớp"><input id="name" placeholder="Họ và tên"><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 4 số (lần đầu tự đặt)"><button onclick="enter('join',{code:v('code'),name:v('name'),pin:v('pin')})">Vào lớp</button></div>
+  <div class="box"><h2>Giáo viên</h2><input id="pass" type="password" placeholder="Mật khẩu"><button onclick="enter('login',{pass:v('pass')})">Đăng nhập</button></div></div>`;
+}
+const enter=(a,d)=>run(async()=>{const j=await api(a,d);token=sessionStorage.t=j.token;role=sessionStorage.r=j.role;tab=0;await load()});
+const T=['Quản lý lớp','Đề thi','Bài tập','Khóa học','Ngân hàng câu hỏi','Kho nội dung','Sport Live'];
+const S=['Đề thi','Bài tập','Khóa học','Kho nội dung','Sport Live'];
+async function load(){stop();D=await api(role==='teacher'?'data':'home');draw()}
+function go(i){tab=i;run(load)}
+function draw(){
+  const names=role==='teacher'?T:S;
+  $('#root').innerHTML=`<div class="app"><nav><h2>Sử Đường</h2>${names.map((n,i)=>`<button class="${i===tab?'on':''}" onclick="go(${i})">${n}</button>`).join('')}<button onclick="out()">Đăng xuất</button></nav><main><h1>${names[tab]}</h1><div id="m">${role==='teacher'?tView():sView()}</div></main></div>`;
+}
+const box=(h,b)=>`<div class="box"><h2>${h}</h2>${b}</div>`;
+const rows=(col,list,f)=>list.map(x=>`<div class="row"><div>${f(x)}</div><button onclick="del('${col}','${x.id}')">Xóa</button></div>`).join('')||'<p>Chưa có mục nào. Hãy thêm ở khung phía trên.</p>';
+const add=(col,item)=>run(async()=>{await api('add',{col,item});await load()});
+const del=(col,id)=>{if(confirm('Xóa mục này?'))run(async()=>{await api('del',{col,id});await load()})};
+const topics=()=>[...new Set(D.questions.map(q=>q.topic))];
+const topicSel=()=>`<select id="topic"><option value="">Tất cả chủ đề</option>${topics().map(t=>`<option>${esc(t)}</option>`).join('')}</select>`;
+const classSel=all=>`<select id="cls">${all?'<option value="">Tất cả lớp</option>':''}${D.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>`;
+
+const sheet=async f=>{const w=XLSX.read(await f.arrayBuffer());return XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,raw:false,defval:''})};
+const file=id=>{const f=document.getElementById(id).files[0];if(!f)throw Error('Hãy chọn file');return f};
+const low=c=>String(c).normalize('NFC').trim().toLowerCase();
+function template(name,rows){const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet(rows),'Mau');XLSX.writeFile(w,name)}
+const mauHS=()=>template('mau-hoc-sinh.xlsx',[['Họ và tên','PIN'],['Nguyễn Văn An','1234'],['Trần Thị Bình','']]);
+const mauCH=()=>template('mau-cau-hoi.xlsx',[['Câu hỏi','A','B','C','D','Đáp án','Chủ đề'],['Ai lãnh đạo trận Bạch Đằng năm 938?','Ngô Quyền','Lê Hoàn','Trần Hưng Đạo','Lý Thường Kiệt','A','Lịch sử 12']]);
+const upStudents=()=>run(async()=>{
+  const rows=await sheet(file('fs')), h=rows.findIndex(r=>r.some(c=>/họ.*tên/.test(low(c))));
+  if(h<0)throw Error('File cần có cột "Họ và tên"');
+  const head=rows[h].map(low), n=head.findIndex(c=>/họ.*tên/.test(c)), p=head.indexOf('pin');
+  const list=rows.slice(h+1).map(r=>{const pin=p<0?'':String(r[p]).trim();return{name:(r[n]+(head[n+1]===''?' '+(r[n+1]||''):'')).trim(),pin:/^\d{1,4}$/.test(pin)?pin.padStart(4,'0'):pin}});
+  const x=await api('importStudents',{classId:v('fc'),list});alert(`Thêm ${x.added} học sinh, đổi PIN ${x.updated} học sinh`);await load();
+});
+async function readQuestions(f){
+  if(/\.(xlsx|xls)$/i.test(f.name)){
+    const rows=await sheet(f), head=(rows[0]||[]).map(low), col=n=>head.indexOf(n);
+    if(col('câu hỏi')<0||col('đáp án')<0)throw Error('File Excel chưa đúng mẫu');
+    return{rows:rows.slice(1).map((r,i)=>({no:i+1,r})).filter(x=>x.r.some(c=>String(c).trim())).map(({no,r})=>{
+      const o=['a','b','c','d'].map(k=>String(r[col(k)]??'').trim()), letter=String(r[col('đáp án')]).trim().toUpperCase();
+      const right=letter.length===1?o['ABCD'.indexOf(letter)]:'', options=o.filter(Boolean);
+      return{no,text:String(r[col('câu hỏi')]).trim(),options,answer:right?options.indexOf(right):-1,topic:String(r[col('chủ đề')]??'').trim()}})};
+  }
+  if(!/\.docx$/i.test(f.name))throw Error('Chỉ nhận file .docx, .xlsx, .xls');
+  const h=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()},{styleMap:['u => u']});
+  const d=new DOMParser().parseFromString(h.value,'text/html');
+  d.querySelectorAll('u').forEach(u=>{const p=u.closest('p,li,td');
+    if(/^\s*[A-D]\s*([.)]|$)/.test(u.textContent))u.prepend('*');
+    else if(p&&/^\s*[A-D]\s*[.)]/.test(p.textContent))p.prepend('*')});
+  d.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));
+  return{text:[...d.querySelectorAll('p,li,h1,h2,h3')].map(p=>p.textContent).join('\n').replace(/\*{2,}/g,'*')};
+}
+const upQuestions=type=>run(async()=>{
+  const data=await readQuestions(file('fq'));
+  if(type){const title=v('ft').trim();if(!title)throw Error('Hãy nhập tiêu đề');data.topic=title;data.exam={type,title,classId:v('fc'),minutes:type==='exam'?+v('fm'):0}}
+  else data.topic=v('tp')||'Chung';
+  const x=await api('importQuestions',data);
+  alert(`Đã thêm ${x.n} câu`+(x.bad.length?`. Bỏ qua câu thứ: ${x.bad.join(', ')}`:''));await load();
+});
+const fileQ='<input id="fq" type="file" accept=".docx,.xlsx,.xls"><p>Word: viết "Câu 1:", các đáp án A. B. C. D., đáp án đúng gạch chân hoặc có dấu *. <a href="#" onclick="mauCH();return false">Tải mẫu Excel</a></p>';
+function tView(){
+  if(tab===0)return box('Thêm lớp',`<input id="t" placeholder="Tên lớp, ví dụ 12A1"><button onclick="add('classes',{name:v('t')})">Tạo lớp</button>`)+box('Thêm học sinh từ Excel',`${classSel().replace('id="cls"','id="fc"')}<input id="fs" type="file" accept=".xlsx,.xls"><p>Cần cột "Họ và tên", cột PIN có thể để trống. <a href="#" onclick="mauHS();return false">Tải file mẫu</a></p><button onclick="upStudents()">Thêm danh sách</button>`)+box('Danh sách lớp',rows('classes',D.classes,c=>{const s=D.students.filter(s=>s.classId===c.id);return `<b>${esc(c.name)}</b>, mã lớp <b>${c.code}</b><details><summary>${s.length} học sinh</summary>${s.map(x=>`${esc(x.name)} <a href="#" onclick="del('students','${x.id}');return false">xóa</a>`).join('<br>')}</details>`}));
+  if(tab===1||tab===2){const type=tab===1?'exam':'homework';
+    return box('Tạo từ file Word hoặc Excel',`<input id="ft" placeholder="Tiêu đề">${classSel().replace('id="cls"','id="fc"')}${tab===1?'<label>Số phút<input id="fm" type="number" value="45"></label>':''}${fileQ}<button onclick="upQuestions('${type}')">Tải lên và giao cho lớp</button>`)+box(tab===1?'Tạo đề từ ngân hàng câu hỏi':'Giao bài từ ngân hàng câu hỏi',`<input id="t" placeholder="Tiêu đề">${classSel()}${topicSel()}<label>Số câu<input id="n" type="number" value="10"></label>${tab===1?'<label>Số phút<input id="min" type="number" value="45"></label>':''}<button onclick="add('exams',{type:'${type}',title:v('t'),classId:v('cls'),topic:v('topic'),n:v('n'),minutes:${tab===1?"+v('min')":0}})">Giao cho lớp</button>`)+box('Đã giao',rows('exams',D.exams.filter(e=>e.type===type),e=>{const a=D.attempts.filter(a=>a.exam===e.id);return `<b>${esc(e.title)}</b> (${e.qs.length} câu)<details><summary>${a.filter(x=>x.done).length} bài đã nộp</summary><table><tr><th>Họ tên<th>Điểm<th>Rời trang<th>Ghi chú</tr>${a.map(x=>`<tr><td>${esc(D.students.find(s=>s.id===x.student)?.name)}<td>${x.score??'đang làm'}<td>${x.away??''}<td>${x.late?'nộp muộn':''}</tr>`).join('')}</table></details>`}));}
+  if(tab===3||tab===5){const col=tab===3?'courses':'contents';
+    return box(tab===3?'Tạo khóa học':'Thêm tài liệu',`<input id="t" placeholder="Tiêu đề">${classSel(true)}<textarea id="b" rows="5" placeholder="${tab===3?'Mỗi bài học một dòng, kèm link video nếu có':'Nội dung hoặc link Drive, YouTube'}"></textarea><button onclick="add('${col}',{title:v('t'),classId:v('cls'),body:v('b')})">Lưu</button>`)+box('Đã lưu',rows(col,D[col],x=>`<b>${esc(x.title)}</b><br>${link(x.body)}`));}
+  if(tab===4)return box('Nhập nhiều câu cùng lúc',`<input id="tp" placeholder="Chủ đề, ví dụ Lịch sử 12"><textarea id="bulk" rows="8" placeholder="Câu 1: Nội dung câu hỏi&#10;*A. Đáp án đúng&#10;B. ...&#10;C. ...&#10;D. ..."></textarea><button onclick="run(async()=>{const r=await api('importQuestions',{text:v('bulk'),topic:v('tp')||'Chung'});alert('Đã thêm '+r.n+' câu'+(r.bad.length?', bỏ qua câu thứ '+r.bad:''));await load()})">Thêm câu hỏi</button><p>Hoặc chọn file (dùng chủ đề ở ô trên):</p>${fileQ}<button onclick="upQuestions()">Nhập từ file</button>`)+box(D.questions.length+' câu hỏi',rows('questions',D.questions,q=>`<b>${esc(q.text)}</b><br>Đáp án: ${esc(q.options[q.answer])} (${esc(q.topic)})`));
+  return box('Mở phòng thi đấu',`${topicSel()}<label>Số câu<input id="n" type="number" value="10"></label><label>Giây mỗi câu<input id="sec" type="number" value="20"></label><button onclick="run(async()=>live(await api('liveNew',{topic:v('topic'),n:v('n'),sec:v('sec')})))">Mở phòng</button>`);
+}
+function sView(){
+  if(tab<2){const l=D.exams.filter(e=>e.type===(tab?'homework':'exam'));
+    return box('Của bạn',l.map(e=>`<div class="row"><div><b>${esc(e.title)}</b><br>${e.n} câu${e.minutes?', '+e.minutes+' phút':''}${e.done?', điểm '+e.score:''}</div>${e.done&&!tab?'':`<button onclick="begin('${e.id}')">${e.done?'Làm lại':'Làm bài'}</button>`}</div>`).join('')||'<p>Giáo viên chưa giao bài.</p>');}
+  if(tab<4)return (tab===2?D.courses:D.contents).map(x=>box(esc(x.title),link(x.body))).join('')||'<p>Chưa có nội dung.</p>';
+  return box('Vào phòng thi đấu','<input id="room" inputmode="numeric" placeholder="Mã phòng"><button onclick="run(async()=>live(await api(\'liveJoin\',{pin:v(\'room\')})))">Vào phòng</button>');
+}
+const begin=id=>run(async()=>{
+  const e=await api('start',{id}); stop(); exam=e; away=0;
+  const key='bai'+D.name+id, ans=JSON.parse(localStorage.getItem(key)||'{}'); let sending=false;
+  $('#m').innerHTML=`<div class="clock" id="clk">${esc(e.title)}</div>`+e.qs.map((q,i)=>box('Câu '+(i+1),`<p>${esc(q.text)}</p>`+q.options.map((o,j)=>`<label class="opt"><input type="radio" name="${q.id}" value="${j}" ${ans[q.id]===j?'checked':''}>${esc(o)}</label>`).join(''))).join('')+'<button id="send">Nộp bài</button>';
+  $('#m').onchange=ev=>{if(exam){ans[ev.target.name]=+ev.target.value;localStorage.setItem(key,JSON.stringify(ans))}};
+  const send=async()=>{if(sending)return;sending=true;
+    try{const r=await api('submit',{id,answers:ans,away});stop();localStorage.removeItem(key);
+      $('#m').innerHTML=box('Điểm của bạn: '+r.score,(r.review||[]).map(x=>`<p>${x.ok?'✅':'❌'} ${esc(x.text)}<br>Đáp án: ${esc(x.right)}</p>`).join('')+`<button onclick="go(${tab})">Quay lại</button>`);
+    }catch(err){sending=false;$('#clk').textContent='Chưa nộp được, hãy bấm Nộp bài lại. '+err.message}};
+  $('#send').onclick=()=>{if(confirm('Nộp bài?'))send()};
+  if(e.left!==null){const end=Date.now()+e.left*1000;let tried=0;
+    clock=setInterval(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));$('#clk').textContent=`Còn ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(!s&&Date.now()-tried>5000){tried=Date.now();send()}},500);}
+});
+function live(first){
+  stop(); const me=gen, host=role==='teacher', pin=first.pin; let last='';
+  function show(r){
+    const key=[r.i,!r.left,r.answered,r.i<0||host?r.count:0].join();
+    if(key!==last){last=key;
+      const head=`<div class="clock">Phòng ${r.pin}, ${r.count} người${host?'':', '+r.score+' điểm'} <span id="left"></span></div>`;
+      const body=r.q?box(`Câu ${r.i+1}/${r.total}: ${esc(r.q.text)}`,`<div class="big">${r.q.options.map((o,j)=>`<button class="${r.q.answer===j?'ok':''}" ${host||r.answered||!r.left?'disabled':''} onclick="pickLive('${pin}',${r.i},${j})">${r.q.answer===j?'✓ ':''}${esc(o)}</button>`).join('')}</div>${r.answered?'<p>Đã ghi nhận câu trả lời.</p>':''}`):box(r.i<0?'Chờ bắt đầu':'Kết thúc',r.i<0?'Học sinh vào mục Sport Live và nhập mã phòng.':'Bảng xếp hạng chung cuộc ở bên dưới.');
+      $('#m').innerHTML=head+body+(r.top.length&&r.i>=0?box('Bảng xếp hạng',r.top.map((p,i)=>`<div class="row"><span>${i+1}. ${esc(p.name)}</span><b>${p.score}</b></div>`).join('')):'')+(host&&r.i<r.total?`<button onclick="run(()=>api('liveNext',{pin:'${pin}'}))">${r.i<0?'Bắt đầu':'Câu tiếp theo'}</button>`:'');
+    }
+    $('#left').textContent=r.q?'còn '+r.left+' giây':'';
+  }
+  window.pickLive=(pin,i,choice)=>run(async()=>show(await api('liveAns',{pin,i,choice})));
+  show(first);
+  (async function poll(){
+    if(me!==gen)return;
+    try{const r=await api('liveState',{pin});if(me===gen)show(r)}catch(e){}
+    setTimeout(poll,1200);
+  })();
+}
+token?run(load):login();
+</script></body></html>
